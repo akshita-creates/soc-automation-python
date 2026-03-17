@@ -1,25 +1,25 @@
-logs = [
-    "INFO: Successful login from 10.0.0.1",
-    "WARNING: Failed login from 192.168.1.10",
-    "WARNING: Failed login from 192.168.1.11",
-    "INFO: Successful login from 10.0.0.5",
-    "WARNING: Failed login from 192.168.1.10"
-]
+# SOC Log Analyzer
+# Detects suspicious failed login attempts from logs
+
+log_file = "sample_logs.txt"
 
 failed_attempts = {}
 
-for log in logs:
-    if "Failed login" in log:
-        ip = log.split("from ")[1]
+with open(log_file, "r") as file:
+    for line in file:
+        if "Failed login attempt" in line:
+            ip = line.split()[-1]
 
-        if ip in failed_attempts:
-            failed_attempts[ip] += 1
-        else:
-            failed_attempts[ip] = 1
+            if ip not in failed_attempts:
+                failed_attempts[ip] = 1
+            else:
+                failed_attempts[ip] += 1
 
-print("Suspicious Activity Report")
-print("-------------------------")
+print("------ SOC Alert Report ------")
 
 for ip, count in failed_attempts.items():
-    if count >= 2:
-        print(f"ALERT: {ip} has {count} failed login attempts")
+    if count >= 3:
+        print(f"⚠️ Suspicious activity detected!")
+        print(f"IP Address: {ip}")
+        print(f"Failed Attempts: {count}")
+        print("Possible Attack: Brute Force\n")
